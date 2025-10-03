@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموقع الخاص - عملات</title>
+    <style>
+        /* -------------------------------------- */
+        /* CSS للصفحة بالكامل */
+        /* -------------------------------------- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            flex-direction: column;
+        }
+        
+        /* -------------------------------------- */
+        /* ستايل صفحة القفل (LOGIN PAGE) */
+        /* -------------------------------------- */
+        #login-page {
+            background-image: url('https://picsum.photos/1920/1080?random=15');
+            background-size: cover;
+            background-position: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 400px;
+        }
+
+        #code-input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 20px;
+            text-align: center;
+            direction: ltr; 
+        }
+
+        #login-button {
+            width: 100%;
+            background-color: #ff3e6c; 
+            color: white;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+
+        #error-message {
+            color: red; 
+            font-size: 16px;
+            font-weight: bold;
+            height: 20px;
+            margin-top: 10px;
+        }
+        
+        /* -------------------------------------- */
+        /* ستايل صفحة العملات (COINS PAGE) */
+        /* -------------------------------------- */
+        #coins-page {
+            width: 100%;
+            display: none;
+        }
+        
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 0 15px; 
+            min-height: 100vh;
+            padding-bottom: 90px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+            text-align: right;
+        }
+        
+        .payment-methods {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+        }
+        .payment-methods img {
+            height: 20px; 
+            margin: 0 5px; 
+            vertical-align: middle;
+        }
+
+        .coin-option .amount { 
+            font-size: 16px; 
+            font-weight: bold; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #333;
+        }
+        .coin-option .amount .coin-image {
+            width: 20px;
+            height: 20px;
+            margin-left: 5px;
+            margin-top: -3px;
+        }
+        
+        /* -------------------------------------- */
+        /* ستايل شاشة التحميل والإرسال */
+        /* -------------------------------------- */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 150px;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff3e6c; 
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 0.5s linear infinite; 
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); border-top-color: #ff3e6c; }
+            33% { border-top-color: #ffaa00; }
+            66% { border-top-color: #3e9cff; }
+            100% { transform: rotate(360deg); border-top-color: #ff3e6c; }
+        }
+
+        .success-icon {
+            color: #4CAF50; 
+            font-size: 40px;
+            font-weight: bold;
+            display: none;
+            margin: 0 auto 15px auto;
+        }
+
+        .loading-text {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        /* -------------------------------------- */
+        /* ستايلات ثابتة أخرى */
+        /* -------------------------------------- */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; color: #555; font-size: 14px; border-bottom: 1px solid #eee; }
+        h2.section-title { font-size: 16px; font-weight: bold; margin: 20px 0 15px 0; color: #333; }
+        .tiktok-id-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 15px; text-align: right; margin-bottom: 15px; }
+        .user-display-info { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; margin-bottom: 15px; border-top: 1px dashed #eee; }
+        .user-display-info .left-section { display: flex; align-items: center; }
+        .user-display-info .profile-pic { width: 40px; height: 40px; border-radius: 50%; margin-left: 10px; background-color: #ddd; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .user-display-info .profile-pic img { width: 100%; height: 100%; }
+        .user-info { text-align: right; }
+        .user-info .username { font-weight: bold; font-size: 15px; }
+        .user-info .id { color: #777; font-size: 12px; }
+        .user-display-info .balance { font-size: 16px; font-weight: bold; color: #ffaa00; margin-right: 15px; }
+        .save-message { font-size: 12px; color: #777; padding: 5px; margin: 15px 0; text-align: center; }
+        .save-message strong { color: red; }
+        .coins-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; margin-top: 20px; }
+        .coin-option { border: 1px solid #ddd; padding: 10px 5px; border-radius: 6px; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+        .coin-option.selected { border: 2px solid #ff3e6c; background-color: #ffe0e6; }
+        .coin-option .price { font-size: 12px; color: #777; display: block; }
+        .buy-button-container { position: fixed; bottom: 0; left: 0; right: 0; background-color: white; padding: 10px 15px; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1); z-index: 10; }
+        .buy-button { width: 90%; max-width: 400px; background-color: #ff3e6c; color: white; padding: 15px 20px; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto; }
+        .buy-button span { margin-left: 5px; }
+        .modal { display: none; position: fixed; z-index: 20; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: flex-end; }
+        .modal-content { background-color: #fefefe; width: 100%; max-width: 550px; margin: 0 auto; border-radius: 12px 12px 0 0; padding: 15px; box-sizing: border-box; text-align: right; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid #eee; margin-bottom: 15px; }
+        .modal-header h2 { font-size: 16px; font-weight: bold; margin: 0; }
+        .display-row { text-align: center; font-size: 24px; font-weight: bold; padding: 15px 0; color: #333; }
+        .coin-range { font-size: 12px; color: #777; margin-top: 5px; }
+        .keypad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background-color: #f0f2f5; border-radius: 8px; overflow: hidden; margin-top: 15px; }
+        .keypad button { background-color: white; color: #333; border: none; padding: 20px 0; font-size: 24px; font-weight: normal; cursor: pointer; transition: background-color 0.1s; }
+        .keypad .delete-key { background-color: #f0f2f5; color: #ff3e6c; }
+        .modal-footer { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .modal-footer .cashback { font-size: 12px; color: #ff3e6c; font-weight: bold; }
+        .modal-footer .total { font-size: 14px; font-weight: bold; color: #333; }
+        .modal-footer .total span { color: #ff3e6c; font-size: 16px; }
+        .modal-buy-button { width: 100%; background-color: #ff3e6c; color: white; padding: 15px 0; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; margin-top: 10px; }
+
+
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-box">
+            <h2>ادخل الرمز للموقع</h2>
+            
+            <input type="password" id="code-input" placeholder="أربع أرقام" maxlength="4" autofocus>
+            
+            <button id="login-button" onclick="checkCode()">دخول</button>
+            
+            <p id="error-message"></p>
+        </div>
+    </div>
+    
+    <div id="coins-page">
+        <div class="container">
+            <div class="top-bar">
+                 <div class="icons"><span>&#9776;</span><span>&#x2715;</span></div>
+                <div class="title">شراء عملات TikTok</div>
+                <div class="icons"><span>&#x270E;</span></div>
+            </div>
+            
+            <h2 class="section-title">احصل على عملات</h2>
+            
+            <input type="text" id="tiktok-username-input" class="tiktok-id-input" placeholder="أدخل معرف التيك توك" value="TPG_10">
+
+            <div class="user-display-info">
+                <div class="left-section">
+                    <div class="profile-pic">
+                        <img src="https://via.placeholder.com/40/FF3E6C/FFFFFF?text=P" alt="صورة">
+                    </div>
+                    <div class="user-info">
+                        <div class="username" id="displayed-username">TPG_10</div>
+                        <div class="id">ID: WBYBW3F7</div>
+                    </div>
+                </div>
+                <div class="balance">
+                    <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image" style="width: 20px; height: 20px; vertical-align: middle; margin-left: 5px;"> 0
+                </div> 
+            </div>
+            
+            <p class="save-message">
+                <strong style="color: red;">وفر حوالي 25%</strong> مع رسوم خدمة أقل للجهات الخارجية.
+            </p>
+
+            <div class="coins-grid">
+                <div class="coin-option selected" data-coins="30" data-price="0.31">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 30
+                    </span>
+                    <span class="price">US$0.31</span>
+                </div>
+                <div class="coin-option" data-coins="70" data-price="0.73">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 70
+                    </span>
+                    <span class="price">US$0.73</span>
+                </div>
+                <div class="coin-option" data-coins="100" data-price="1.05">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 100
+                    </span>
+                    <span class="price">US$1.05</span>
+                </div>
+                <div class="coin-option" data-coins="150" data-price="1.59">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 150
+                    </span>
+                    <span class="price">US$1.59</span>
+                </div>
+                <div class="coin-option" data-coins="200" data-price="2.09">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 200
+                    </span>
+                    <span class="price">US$2.09</span>
+                </div>
+                <div class="coin-option custom-option" id="custom-coin-option" data-coins="2500000" data-price="26250.00">
+                    <span class="amount">
+                        <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> 2,500,000
+                    </span>
+                    <span class="price" id="custom-price-display">US$26,250.00</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; text-align: center; font-size: 13px; color: #555;">
+                <p>إرسال دعوات والحصول على مكافآت &#128077;&#128079;</p>
+                <p style="color: #ff3e6c; font-weight: bold; margin-top: 15px;">افتح كاش باك بنسبة 5 %</p>
+                <div class="payment-methods">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" alt="PayPal">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" alt="Mastercard">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/1200px-Visa_Inc._logo.svg.png" alt="Visa">
+                </div>
+            </div>
+            
+
+        </div>
+
+        <div id="customModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>مخصص</h2>
+                    <span class="close" onclick="closeModal()">&times;</span>
+                </div>
+                
+                <div class="display-row">
+                    <div class="coin-range">عدد العملات <img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image" style="vertical-align: middle; width: 16px; height: 16px; margin-left: 3px;"> 30 - 2,500,000</div>
+                    <div id="custom-coin-display" style="direction: ltr; font-size: 32px; margin-top: 10px;"></div> 
+                </div>
+
+                <div class="keypad">
+                    <button onclick="appendKey('1')">1</button>
+                    <button onclick="appendKey('2')">2</button>
+                    <button onclick="appendKey('3')">3</button>
+                    <button class="delete-key" onclick="deleteLastKey()">&#x2715;</button>
+                    
+                    <button onclick="appendKey('4')">4</button>
+                    <button onclick="appendKey('5')">5</button>
+                    <button onclick="appendKey('6')">6</button>
+                    <button onclick="appendKey('000')">000</button>
+                    
+                    <button onclick="appendKey('7')">7</button>
+                    <button onclick="appendKey('8')">8</button>
+                    <button onclick="appendKey('9')">9</button>
+                    <button onclick="appendKey('0')">0</button>
+                </div>
+                
+                <div class="modal-footer">
+                    <div class="cashback">افتح كاش باك بنسبة 5 %</div>
+                    <div class="total">الإجمالي: <span id="modal-total-price">US$0.00</span></div>
+                </div>
+
+                <button class="modal-buy-button" onclick="applyCustomCoins()">&#128722; الشحن</button>
+            </div>
+        </div>
+        
+        <div class="buy-button-container">
+            <button class="buy-button" id="final-buy-button" onclick="processPurchase()">
+                <span><img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="tiktok icon" style="width: 20px; height: 20px; vertical-align: middle;"></span> الشراء مقابل <span id="final-price">US$0.31</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="loading-overlay">
+        <div class="loading-box">
+            <div class="loader" id="loader-spinner"></div>
+            <div class="success-icon" id="success-checkmark">&#10003;</div>
+            <div class="loading-text" id="loading-text-message">جاري الإرسال...</div>
+        </div>
+    </div>
+
+
+    <script>
+        // --------------------------------------
+        // JavaScript 
+        // --------------------------------------
+
+        // A. وظيفة صفحة القفل
+        const CORRECT_CODE = "1155";
+        const codeInput = document.getElementById('code-input');
+        const errorMessage = document.getElementById('error-message');
+        const loginPage = document.getElementById('login-page');
+        const coinsPage = document.getElementById('coins-page');
+
+        function checkCode() {
+            if (codeInput.value === CORRECT_CODE) {
+                loginPage.style.display = 'none';
+                coinsPage.style.display = 'block';
+                document.body.style.display = 'block';
+                document.querySelector('.coin-option[data-coins="30"]').click();
+            } else {
+                errorMessage.textContent = 'الرمز خطأ، حاول مجددًا.';
+                codeInput.value = '';
+                codeInput.focus();
+            }
+        }
+        
+        codeInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                checkCode();
+            }
+        });
+
+        // B. وظائف صفحة العملات والمخصص
+        const coinOptions = document.querySelectorAll('.coin-option');
+        const finalPriceDisplay = document.getElementById('final-price');
+        const customOption = document.getElementById('custom-coin-option');
+        const customModal = document.getElementById('customModal');
+        const customPriceDisplay = document.getElementById('custom-price-display');
+        const tiktokUsernameInput = document.getElementById('tiktok-username-input');
+        const displayedUsername = document.getElementById('displayed-username');
+        const customCoinDisplay = document.getElementById('custom-coin-display');
+        const modalTotalPrice = document.getElementById('modal-total-price');
+        
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loaderSpinner = document.getElementById('loader-spinner');
+        const successCheckmark = document.getElementById('success-checkmark');
+        const loadingTextMessage = document.getElementById('loading-text-message');
+
+
+        // دالة تنسيق الأرقام مع فواصل (تسمح بالحقل الفارغ)
+        function formatNumber(num) {
+            if (num === '0' || num === '') return '';
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        }
+
+        // دالة حساب السعر
+        function calculatePrice(coins) {
+            const price = (coins * 0.0105); 
+            return price.toFixed(2);
+        }
+
+        // دالة تحديث السعر في المودال
+        function updateModalPrice(coins) {
+            const price = calculatePrice(coins > 0 ? coins : 0); 
+            modalTotalPrice.textContent = `US$${price}`;
+            return price;
+        }
+
+        // وظيفة اختيار العملات
+        coinOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                coinOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                
+                const price = option.dataset.price;
+                finalPriceDisplay.textContent = `US$${price}`;
+
+                if (option.classList.contains('custom-option')) {
+                    openModal();
+                }
+            });
+        });
+        
+        // وظائف المودال (النافذة المخصصة) - تبدأ فارغة
+        function openModal() { 
+            customModal.style.display = 'flex';
+            customCoinDisplay.textContent = ''; // تبدأ فارغة
+            updateModalPrice(0); // السعر 0.00$
+        }
+        function closeModal() { customModal.style.display = 'none'; }
+
+        // دالة إضافة الأرقام/المفاتيح
+        function appendKey(key) {
+            let currentDisplay = customCoinDisplay.textContent.replace(/,/g, '');
+            
+            // ما نسمح بـ 0 أو 000 إذا كان الحقل فارغ
+            if (currentDisplay === '' && (key === '0' || key === '000')) {
+                 return; 
+            }
+            
+            // الحد الأقصى للطول
+            if (currentDisplay.length >= 7 && key !== '000') {
+                return;
+            } else if (currentDisplay.length >= 7 && key === '000') {
+                return;
+            }
+
+
+            if (key === '000') {
+                 currentDisplay += '000';
+            } else {
+                 currentDisplay += key;
+            }
+            
+            // الحد الأقصى للقيمة
+            if (parseInt(currentDisplay) > 2500000) {
+                 alert("الحد الأقصى للعملات هو 2,500,000");
+                 currentDisplay = '2500000';
+            }
+            
+            customCoinDisplay.textContent = formatNumber(currentDisplay);
+            updateModalPrice(parseInt(currentDisplay));
+        }
+
+        // دالة لحذف آخر رقم (تسمح بالحقل الفارغ)
+        function deleteLastKey() {
+            let currentDisplay = customCoinDisplay.textContent.replace(/,/g, '');
+            
+            if (currentDisplay.length > 0) {
+                 currentDisplay = currentDisplay.slice(0, -1);
+            }
+            // إذا صار الحقل فارغاً، يبقى فارغ
+            
+            customCoinDisplay.textContent = formatNumber(currentDisplay);
+            // نحسب السعر على أساس 0 إذا صار الحقل فارغ
+            updateModalPrice(currentDisplay.length > 0 ? parseInt(currentDisplay) : 0); 
+        }
+
+        // وظيفة التأكيد (بعد الضغط على زر الشحن في المودال)
+        function applyCustomCoins() {
+            const coins = parseInt(customCoinDisplay.textContent.replace(/,/g, ''));
+            
+            if (isNaN(coins) || coins < 30) {
+                alert("الرجاء إدخال عدد عملات صحيح (أقل حد هو 30).");
+                return;
+            }
+
+            const price = updateModalPrice(coins);
+
+            customOption.dataset.coins = coins;
+            customOption.dataset.price = price;
+            customOption.querySelector('.amount').innerHTML = `<img src="https://assetsdelivery.eldorado.gg/v7/_assets_/predefined-offers/v8/254/Tik%20Tok.png" alt="coin" class="coin-image"> ${formatNumber(coins)}`;
+            customPriceDisplay.textContent = `US$${price}`;
+            
+            coinOptions.forEach(opt => opt.classList.remove('selected'));
+            customOption.classList.add('selected');
+            
+            document.getElementById('final-price').textContent = `US$${price}`;
+            
+            closeModal();
+        }
+        
+        window.onclick = function(event) {
+            if (event.target == customModal) {
+                closeModal();
+            }
+        }
+        
+        tiktokUsernameInput.addEventListener('input', () => {
+            displayedUsername.textContent = tiktokUsernameInput.value;
+        });
+        
+        // C. وظيفة التحميل والنجاح
+        function processPurchase() {
+            // 1. اظهار شاشة التحميل (السبينر)
+            loadingOverlay.style.display = 'flex';
+            loaderSpinner.style.display = 'block';
+            successCheckmark.style.display = 'none';
+            loadingTextMessage.style.color = '#333';
+            loadingTextMessage.textContent = 'جاري الإرسال...';
+            
+            // 2. التحويل الى تم الإرسال بعد 4 ثواني
+            setTimeout(() => {
+                loaderSpinner.style.display = 'none';
+                successCheckmark.style.display = 'block';
+                loadingTextMessage.style.color = '#4CAF50';
+                loadingTextMessage.textContent = 'تم الإرسال بنجاح';
+                
+                // 3. إخفاء الشاشة بعد 4 ثواني أخرى
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                }, 4000); // 4 ثواني
+                
+            }, 4000); // 4 ثواني
+        }
+
+        // إعدادات البداية عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+             const customDefaultCoins = parseInt(customOption.dataset.coins);
+             const customDefaultPrice = calculatePrice(customDefaultCoins);
+             customOption.dataset.price = customDefaultPrice;
+             customPriceDisplay.textContent = `US$${customDefaultPrice}`;
+        });
+
+    </script>
+</body>
+</html>
